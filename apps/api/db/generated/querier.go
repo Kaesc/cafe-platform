@@ -11,9 +11,18 @@ import (
 )
 
 type Querier interface {
+	CreateStaffMembership(ctx context.Context, arg CreateStaffMembershipParams) (StaffMembership, error)
+	CreateStaffSession(ctx context.Context, arg CreateStaffSessionParams) (StaffSession, error)
+	CreateStaffUser(ctx context.Context, arg CreateStaffUserParams) (CreateStaffUserRow, error)
+	GetActiveStaffSession(ctx context.Context, tokenHash string) (StaffSession, error)
 	GetBranchByID(ctx context.Context, id pgtype.UUID) (Branch, error)
 	GetBranchBySlug(ctx context.Context, slug string) (Branch, error)
+	GetStaffByEmail(ctx context.Context, email string) (StaffUser, error)
+	GetStaffByID(ctx context.Context, id pgtype.UUID) (GetStaffByIDRow, error)
 	ListActiveBranches(ctx context.Context) ([]Branch, error)
+	ListActiveStaffMemberships(ctx context.Context, staffUserID pgtype.UUID) ([]ListActiveStaffMembershipsRow, error)
+	RevokeAllStaffSessions(ctx context.Context, staffUserID pgtype.UUID) error
+	RevokeStaffSession(ctx context.Context, id pgtype.UUID) error
 }
 
 var _ Querier = (*Queries)(nil)
