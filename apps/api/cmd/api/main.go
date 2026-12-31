@@ -11,8 +11,10 @@ import (
 	"github.com/kaesc/cafe-platform/apps/api/internal/config"
 	"github.com/kaesc/cafe-platform/apps/api/internal/platform/database"
 	cache "github.com/kaesc/cafe-platform/apps/api/internal/platform/redis"
+	generated "github.com/kaesc/cafe-platform/apps/api/db/generated"
+	auth "github.com/kaesc/cafe-platform/apps/api/internal/modules/auth"
 )
-
+	
 func main() {
 	if err := run(); err != nil {
 		log.Fatal(err)
@@ -56,6 +58,28 @@ func run() error {
 
 	// Fiber
 	app := fiber.New()
+
+	// Authentication module
+	queries := generated.New(db)
+
+	authRepository := auth.NewRepository(queries)
+
+	authService, err := auth.NewService(authRepository)
+	if err != nil {
+		return fmt.Errorf(
+			"initialize auth service: %w",
+			err,
+		)
+	}
+
+	authHandler := auth.NewHandler(
+		authService,
+		cfg.AppEnv != "development",
+	)
+
+	apiV1 := app.Group("/api/v1")
+
+	auth.RegisterRoutes(apiV1, authHandler)
 
 	app.Get("/api/v1/health", func(c fiber.Ctx) error {
 		return c.JSON(fiber.Map{
