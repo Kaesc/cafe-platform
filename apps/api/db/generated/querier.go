@@ -11,6 +11,7 @@ import (
 )
 
 type Querier interface {
+	CreateBranch(ctx context.Context, arg CreateBranchParams) (Branch, error)
 	CreateStaffMembership(ctx context.Context, arg CreateStaffMembershipParams) (StaffMembership, error)
 	CreateStaffSession(ctx context.Context, arg CreateStaffSessionParams) (StaffSession, error)
 	CreateStaffUser(ctx context.Context, arg CreateStaffUserParams) (CreateStaffUserRow, error)
@@ -19,6 +20,7 @@ type Querier interface {
 	GetBranchBySlug(ctx context.Context, slug string) (Branch, error)
 	GetStaffByEmail(ctx context.Context, email string) (StaffUser, error)
 	GetStaffByID(ctx context.Context, id pgtype.UUID) (GetStaffByIDRow, error)
+	HasStaffUsers(ctx context.Context) (bool, error)
 	ListActiveBranches(ctx context.Context) ([]Branch, error)
 	ListActiveStaffMemberships(ctx context.Context, staffUserID pgtype.UUID) ([]ListActiveStaffMembershipsRow, error)
 	RevokeAllStaffSessions(ctx context.Context, staffUserID pgtype.UUID) error

@@ -14,3 +14,14 @@ SELECT *
 FROM branches
 WHERE is_active = TRUE
 ORDER BY name ASC;
+
+-- name: CreateBranch :one
+INSERT INTO branches (
+    id,
+    name,
+    slug,
+    address,
+    opening_hours
+)
+VALUES ($1, $2, $3, $4, $5)
+RETURNING *;

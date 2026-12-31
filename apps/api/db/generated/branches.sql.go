@@ -11,6 +11,52 @@ import (
 	"github.com/jackc/pgx/v5/pgtype"
 )
 
+const createBranch = `-- name: CreateBranch :one
+INSERT INTO branches (
+    id,
+    name,
+    slug,
+    address,
+    opening_hours
+)
+VALUES ($1, $2, $3, $4, $5)
+RETURNING id, slug, name, timezone, currency, address, phone, opening_hours, menu_revision, is_active, created_at, updated_at
+`
+
+type CreateBranchParams struct {
+	ID           pgtype.UUID `json:"id"`
+	Name         string      `json:"name"`
+	Slug         string      `json:"slug"`
+	Address      string      `json:"address"`
+	OpeningHours []byte      `json:"opening_hours"`
+}
+
+func (q *Queries) CreateBranch(ctx context.Context, arg CreateBranchParams) (Branch, error) {
+	row := q.db.QueryRow(ctx, createBranch,
+		arg.ID,
+		arg.Name,
+		arg.Slug,
+		arg.Address,
+		arg.OpeningHours,
+	)
+	var i Branch
+	err := row.Scan(
+		&i.ID,
+		&i.Slug,
+		&i.Name,
+		&i.Timezone,
+		&i.Currency,
+		&i.Address,
+		&i.Phone,
+		&i.OpeningHours,
+		&i.MenuRevision,
+		&i.IsActive,
+		&i.CreatedAt,
+		&i.UpdatedAt,
+	)
+	return i, err
+}
+
 const getBranchByID = `-- name: GetBranchByID :one
 SELECT id, slug, name, timezone, currency, address, phone, opening_hours, menu_revision, is_active, created_at, updated_at
 FROM branches
